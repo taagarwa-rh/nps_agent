@@ -1,0 +1,61 @@
+[project]
+name = "nps_agent"
+version = "0.1.1"
+description = ""
+readme = "README.md"
+authors = [
+    { name = "First Last", email = "flast@redhat.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "chainlit>=2.9.6",
+    "fastmcp>=2.14.4",
+    "langchain>=1.2.7",
+    "langchain-core>=1.2.7",
+    "langchain-mcp-adapters>=0.2.1",
+    "langchain-google-vertexai>=2.0.0",
+    "langchain-openai>=1.1.7",
+    "langgraph>=1.0.7",
+    "langgraph-checkpoint-sqlite>=3.0.3",
+    "litellm>=1.81.6",
+    "mlflow>=3.8.1",
+]
+
+[project.optional-dependencies]
+examples = [
+    "pydantic-ai-slim[openai]>=1.56.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest~=8.1",
+    "pytest-cov>=4.0.0,<5",
+    "ruff>=0.4.1,<0.5",
+    "bump2version>=1.0.1,<2",
+    # "git-cliff>=2.8,<3",
+]
+
+[[tool.uv.index]]
+name = "de-cop-nexus"
+url = "https://nexus.corp.redhat.com/repository/de-cop-pypi-releases/simple"
+explicit = true
+
+[tool.ruff]
+line-length = 140
+
+[tool.ruff.lint]
+select = ["E", "F", "D", "C", "N"]
+ignore = [
+    "E501", # line-too-long
+    "E402", # module-import-not-at-top-file
+    "D203", # one-blank-line-before-class
+    "D212", # multi-line-summary-first-line
+    "D100", # undocumented-public-module
+    "D407",
+    "D413",
+]
+per-file-ignores = { "tests/*" = ["D"] }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
