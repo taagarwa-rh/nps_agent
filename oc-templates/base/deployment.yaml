@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: "nps-agent"
-          image: "quay.io/rh_ee_taagarwa/demo_mlflow_agent_tracing:latest"
+          image: "quay.io/rh_ee_taagarwa/nps-agent:latest"
           imagePullPolicy: Always
           ports:
             - containerPort: 8000
