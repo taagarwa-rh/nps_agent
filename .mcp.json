@@ -1,0 +1,9 @@
+{
+    "mcpServers": {
+        "nps": {
+            "transport": "stdio",
+            "command": "python",
+            "args": ["src/nps_agent/mcp_server.py"]
+        }
+    }
+}
