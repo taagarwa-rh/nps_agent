@@ -6,6 +6,8 @@ from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from typing_extensions import Self
 
+from nps_agent.constants import DEFAULT_MCP_CONFIG_PATH
+
 
 class Settings(BaseSettings):
     """Application settings."""
@@ -28,8 +30,8 @@ class Settings(BaseSettings):
     VERTEX_REGION: Optional[str] = Field(None, description="Vertex AI region (e.g. us-central1)")
     VERTEX_MODEL_NAME: Optional[str] = Field(None, description="Claude model name on Vertex (e.g. claude-3-5-sonnet@20241022)")
 
-    # NPS API Key
-    NPS_API_KEY: Optional[SecretStr] = Field(None, description="Key for the NPS REST API")
+    # MCP Server Config Path
+    MCP_CONFIG: Optional[str] = Field(str(DEFAULT_MCP_CONFIG_PATH), description="Path to the MCP server config")
 
     # Chainlit
     CHAINLIT_AUTH_SECRET: Optional[SecretStr] = Field(
@@ -66,11 +68,4 @@ class Settings(BaseSettings):
         else:
             if self.VERTEX_PROJECT_ID is None or self.VERTEX_REGION is None or self.VERTEX_MODEL_NAME is None:
                 raise Exception("LLM_PROVIDER is 'vertex'. Set VERTEX_PROJECT_ID, VERTEX_REGION, and VERTEX_MODEL_NAME.")
-        return self
-
-    @model_validator(mode="after")
-    def nps_api_key(self) -> Self:
-        """Validate that the NPS API key is set."""
-        if self.NPS_API_KEY is None:
-            raise Exception("NPS_API_KEY is missing in your environment")
         return self
