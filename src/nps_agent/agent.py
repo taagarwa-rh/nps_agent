@@ -68,6 +68,20 @@ def update_tracing(state: AgentState, runtime: Runtime):
         pass
 
 
+def get_agent_prompt() -> str:
+    """Get the agent prompt."""
+    settings = Settings()
+    # Load system prompt from MLFlow if requested
+    if settings.MLFLOW_SYSTEM_PROMPT_URI is not None:
+        logger.info(f"Loading prompt from MLFlow: {settings.MLFLOW_SYSTEM_PROMPT_URI}")
+        system_prompt = mlflow.genai.load_prompt(settings.MLFLOW_SYSTEM_PROMPT_URI).format()
+    else:
+        logger.info("No system prompt specified. Using default system prompt.")
+        system_prompt = SYSTEM_PROMPT
+
+    return system_prompt
+
+
 async def get_mcp_tools(config_path: Path):
     """Get tools from MCP servers."""
     mcp_config = json.loads(config_path.read_text())
@@ -96,13 +110,8 @@ async def build_agent(*, return_connection: bool = False, use_memory_checkpointe
     config_path = Path(settings.MCP_CONFIG)
     tools = await get_mcp_tools(config_path=config_path)
 
-    # Load system prompt from MLFlow if requested
-    if settings.MLFLOW_SYSTEM_PROMPT_URI is not None:
-        logger.info(f"Loading prompt from MLFlow: {settings.MLFLOW_SYSTEM_PROMPT_URI}")
-        system_prompt = mlflow.genai.load_prompt(settings.MLFLOW_SYSTEM_PROMPT_URI).format()
-    else:
-        logger.info("No system prompt specified. Using default system prompt.")
-        system_prompt = SYSTEM_PROMPT
+    # Get the agent prompt
+    system_prompt = get_agent_prompt()
 
     # Create agent (in-memory checkpointer for evals to avoid aiosqlite + preserve trace context)
     if use_memory_checkpointer:
