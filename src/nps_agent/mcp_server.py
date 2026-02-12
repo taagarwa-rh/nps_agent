@@ -730,4 +730,3 @@ if __name__ == "__main__":
                 print("  4. Or use stdio mode: python nps_mcp_server.py --transport stdio")
             else:
                 print("Please check the error message above and try again.")
-

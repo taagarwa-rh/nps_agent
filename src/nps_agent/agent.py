@@ -1,6 +1,8 @@
 """Agent."""
 
+import json
 import logging
+from pathlib import Path
 
 import aiosqlite
 import mlflow
@@ -14,7 +16,7 @@ from mlflow.langchain.langchain_tracer import MlflowLangchainTracer
 
 from nps_agent.base import ContextSchema
 from nps_agent.chat_model import get_chat_model
-from nps_agent.constants import CHECKPOINTER_PATH, DIRECTORY_PATH
+from nps_agent.constants import CHECKPOINTER_PATH
 from nps_agent.settings import Settings
 
 logger = logging.getLogger(__name__)
@@ -66,6 +68,14 @@ def update_tracing(state: AgentState, runtime: Runtime):
         pass
 
 
+async def get_mcp_tools(config_path: Path):
+    """Get tools from MCP servers."""
+    mcp_config = json.loads(config_path.read_text())
+    mcp_client = MultiServerMCPClient(mcp_config["mcpServers"])
+    tools = await mcp_client.get_tools()
+    return tools
+
+
 async def build_agent(*, return_connection: bool = False, use_memory_checkpointer: bool = False):
     """
     Build the agent.
@@ -82,32 +92,9 @@ async def build_agent(*, return_connection: bool = False, use_memory_checkpointe
     llm = get_chat_model()
     llm.temperature = 0.7
 
-    # Build MCP env: include OpenAI or Vertex vars depending on which LLM backend is configured
-    mcp_env = {
-        "NPS_API_KEY": settings.NPS_API_KEY.get_secret_value(),
-        "CHAINLIT_AUTH_SECRET": (settings.CHAINLIT_AUTH_SECRET.get_secret_value() if settings.CHAINLIT_AUTH_SECRET else ""),
-    }
-    if settings.openai_enabled:
-        mcp_env["OPENAI_API_KEY"] = settings.OPENAI_API_KEY.get_secret_value()
-        mcp_env["OPENAI_MODEL_NAME"] = settings.OPENAI_MODEL_NAME
-        mcp_env["OPENAI_BASE_URL"] = settings.OPENAI_BASE_URL or ""
-    if settings.vertex_enabled:
-        mcp_env["VERTEX_PROJECT_ID"] = settings.VERTEX_PROJECT_ID
-        mcp_env["VERTEX_REGION"] = settings.VERTEX_REGION
-        mcp_env["VERTEX_MODEL_NAME"] = settings.VERTEX_MODEL_NAME
-
-    # Get tools from MCP server
-    mcp_client = MultiServerMCPClient(
-        {
-            "content_writer": {
-                "transport": "stdio",
-                "command": "python",
-                "args": [str(DIRECTORY_PATH / "src" / "nps_agent" / "mcp_server.py")],
-                "env": mcp_env,
-            }
-        }
-    )
-    tools = await mcp_client.get_tools()
+    # Get tools from MCP servers
+    config_path = Path(settings.MCP_CONFIG)
+    tools = await get_mcp_tools(config_path=config_path)
 
     # Load system prompt from MLFlow if requested
     if settings.MLFLOW_SYSTEM_PROMPT_URI is not None:
