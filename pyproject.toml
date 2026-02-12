@@ -18,7 +18,7 @@ dependencies = [
     "langgraph>=1.0.7",
     "langgraph-checkpoint-sqlite>=3.0.3",
     "litellm>=1.81.6",
-    "mlflow>=3.8.1",
+    "mlflow",
 ]
 
 [project.optional-dependencies]
@@ -39,6 +39,9 @@ dev = [
 name = "de-cop-nexus"
 url = "https://nexus.corp.redhat.com/repository/de-cop-pypi-releases/simple"
 explicit = true
+
+[tool.uv.sources]
+mlflow = { git = "https://github.com/opendatahub-io/mlflow", rev = "master" }
 
 [tool.ruff]
 line-length = 140
